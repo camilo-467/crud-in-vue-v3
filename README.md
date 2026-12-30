@@ -1,8 +1,11 @@
 # CRUD de clientes en Vue 3
 
-Aplicación solo de frontend para **registrar, listar, buscar y eliminar clientes**. Hecha con
-Vue 3 (Composition API y `<script setup>`), TypeScript estricto y Vite. Los datos se guardan en
-el `localStorage` del navegador: no hay servidor ni base de datos.
+Aplicación solo de frontend para **crear, listar, buscar, editar y eliminar clientes**. Hecha con
+Vue 3 (Composition API y `<script setup>`), TypeScript estricto y Vite, con un estilo visual
+tipo **Liquid Glass**. Los datos se guardan en el `localStorage` del navegador: no hay servidor
+ni base de datos.
+
+Creado por [Juan Camilo Corrales Ortiz](https://github.com/camilo-467).
 
 ## Qué hace
 
@@ -10,7 +13,11 @@ el `localStorage` del navegador: no hay servidor ni base de datos.
   validación y mensajes de error por campo.
 - **Listar:** cada cliente aparece en una tarjeta con icono de usuario y su nombre.
 - **Buscar:** filtra por nombre, documento, correo o ciudad, sin importar tildes ni mayúsculas.
+- **Editar:** el botón Editar de cada tarjeta carga sus datos en el formulario; al guardar se
+  conserva el id y la fecha de registro, y se anota la fecha de edición.
 - **Eliminar:** pide confirmación con un diálogo: “¿Estás seguro de eliminar a …?”.
+- **¿Qué es un CRUD?:** una sección de la página explica las cuatro operaciones, cómo está hecha
+  la app (TypeScript, pruebas unitarias, validaciones) y las reglas de cada campo.
 
 ## Requisitos
 
@@ -39,7 +46,8 @@ src/
   domain/search.ts           búsqueda sin tildes (función pura)
   storage/clientStorage.ts   lectura y escritura validada en localStorage
   composables/useClients.ts  estado reactivo y operaciones del CRUD
-  components/                ClientForm, SearchBar, ClientList, ClientCard, ConfirmDialog, UserIcon
+  components/                ClientForm, SearchBar, ClientList, ClientCard, ConfirmDialog,
+                             AboutCrud, AppFooter, UserIcon, GitHubIcon
   App.vue                    composición de la página y anuncios para lectores de pantalla
 public/
   _headers                   cabeceras de seguridad (CSP estricta) para Cloudflare
@@ -60,6 +68,13 @@ public/
   “Cancelar”, foco atrapado con Tab, cierre con Escape, fondo `inert` y devolución del foco.
   Contraste AA en modo claro y oscuro, objetivos táctiles de 44 px y respeto a
   `prefers-reduced-motion`.
+- **Estilo Liquid Glass sin librerías:** superficies translúcidas con `backdrop-filter`, brillo
+  en los bordes y un fondo de degradados en CSS puro. Se comprobó que el texto mantiene un
+  contraste de al menos 4.5:1 incluso sobre el color más claro del fondo. Si el navegador no
+  admite el desenfoque, o la persona activa “reducir transparencia”, las superficies pasan a ser
+  sólidas; en modo de alto contraste se dibujan bordes.
+- **Icono de GitHub:** es la marca oficial de Octicons (`@primer/octicons` 19.44.0, MIT),
+  copiada como SVG en `GitHubIcon.vue`, sin instalar el paquete.
 - **Sin dependencias de ejecución salvo Vue.** El resto son herramientas de desarrollo.
   `package.json` fija con `overrides` versiones parcheadas de `glob`, `minimatch` y
   `editorconfig`, que llegan de forma transitiva por `@vue/test-utils` (`npm audit` queda en 0).
@@ -76,7 +91,7 @@ Igual que la calculadora: es un sitio estático, sin código de servidor.
   repositorio, comando de build `npm run build` y comando de despliegue `npx wrangler deploy`.
 - Desde la terminal: `npm run build` y luego `npx wrangler deploy`.
 
-La dirección queda como `crud-clientes-vue.<tu-subdominio>.workers.dev`.
+La dirección queda como `crud-in-vue-v3.<tu-subdominio>.workers.dev`.
 
 ### Opción B: Pages subiendo archivos
 

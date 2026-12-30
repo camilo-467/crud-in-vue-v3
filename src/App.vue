@@ -7,6 +7,8 @@ import ClientForm from '@/components/ClientForm.vue'
 import SearchBar from '@/components/SearchBar.vue'
 import ClientList from '@/components/ClientList.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import AboutCrud from '@/components/AboutCrud.vue'
+import AppFooter from '@/components/AppFooter.vue'
 
 const props = defineProps<{
   /** Solo para pruebas: permite inyectar almacenamiento, ids y reloj. */
@@ -145,7 +147,11 @@ async function onConfirmDelete(): Promise<void> {
           @request-delete="onRequestDelete"
         />
       </section>
+
+      <AboutCrud />
     </main>
+
+    <AppFooter />
 
     <p class="visually-hidden" role="status" aria-live="polite">{{ announcement }}</p>
 

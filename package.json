@@ -1,8 +1,8 @@
 {
-  "name": "crud-clientes-vue",
+  "name": "crud-in-vue-v3",
   "version": "1.0.0",
   "private": true,
-  "description": "CRUD de clientes solo frontend con Vue 3, TypeScript estricto y localStorage.",
+  "description": "CRUD de clientes solo frontend con Vue 3, TypeScript estricto, pruebas unitarias y estilo Liquid Glass.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -51,5 +51,10 @@
       "editorconfig": "^4.0.3"
     },
     "minimatch": "^11.0.28"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/camilo-467/crud-in-vue-v3.git"
+  },
+  "author": "Juan Camilo Corrales Ortiz (https://github.com/camilo-467)"
 }

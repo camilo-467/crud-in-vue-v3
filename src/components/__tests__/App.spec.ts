@@ -174,4 +174,28 @@ describe('App', () => {
     expect((w.find('input[name="fullName"]').element as HTMLInputElement).value).toBe('')
     expect(w.find('#form-heading').text()).toBe('Registrar cliente')
   })
+
+  it('explica el CRUD y cómo está hecho', () => {
+    const w = mountApp()
+    const about = w.find('section[aria-labelledby="about-heading"]')
+    expect(about.find('h2').text()).toBe('¿Qué es un CRUD?')
+    const titles = about.findAll('.crud-item h3').map((h) => h.text())
+    expect(titles).toHaveLength(4)
+    expect(titles.join(' ')).toMatch(/Crear.*Listar.*Editar.*Eliminar/)
+    expect(about.text()).toContain('TypeScript estricto')
+    expect(about.text()).toContain('Pruebas unitarias')
+    expect(about.text()).toContain('nombre@dominio.com')
+  })
+
+  it('muestra el crédito con el icono y el enlace seguro a GitHub', () => {
+    const w = mountApp()
+    const link = w.find('footer a')
+    expect(link.attributes('href')).toBe('https://github.com/camilo-467')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
+    expect(link.text()).toContain('Creado por Juan Camilo Corrales Ortiz')
+    const icon = link.find('svg')
+    expect(icon.attributes('aria-hidden')).toBe('true')
+    // El icono va antes del texto.
+    expect(link.element.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+  })
 })

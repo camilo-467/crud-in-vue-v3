@@ -1,7 +1,7 @@
 {
   // Despliegue como sitio estático en Cloudflare Workers (static assets).
   // No hay código de Worker: solo se sirve ./dist (el resultado de `npm run build`), con _headers.
-  "name": "crud-clientes-vue",
+  "name": "crud-in-vue-v3",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
