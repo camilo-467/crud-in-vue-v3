@@ -1,0 +1,54 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+/* Botones tipo píldora de vidrio, área táctil mínima de 44 px */
+.button {
+  font: inherit;
+  font-weight: 600;
+  min-height: $tap-target;
+  padding: 0.55rem 1.2rem;
+  border-radius: $radius-pill;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 4px 14px rgb(20 30 70 / 12%);
+  transition:
+    transform 120ms,
+    background-color 150ms;
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--glass-strong) 80%, var(--text) 8%);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button-primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--on-primary);
+}
+
+.button-primary:hover {
+  background: var(--primary-hover);
+}
+
+.button-danger {
+  background: var(--danger);
+  border-color: transparent;
+  color: var(--on-danger);
+}
+
+.button-danger:hover {
+  background: var(--danger-hover);
+}
+
+.button-danger-outline {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}

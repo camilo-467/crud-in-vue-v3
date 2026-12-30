@@ -24,6 +24,7 @@ Creado por [Juan Camilo Corrales Ortiz](https://github.com/camilo-467).
 ## Requisitos
 
 Node.js `^22.18.0` o `>=24.12.0` (lo exigen Vite 8 y las herramientas del proyecto).
+`.node-version` fija Node 24, que es también el que usa Cloudflare Workers Builds por defecto.
 
 ## Comandos
 
@@ -51,6 +52,14 @@ src/
   components/                ClientForm, SearchBar, ClientList, ClientCard, ConfirmDialog,
                              AboutCrud, AppFooter, UserIcon, GitHubIcon
   App.vue                    composición de la página y anuncios para lectores de pantalla
+  styles/                    estilos en SCSS
+    main.scss                punto de entrada: importa los parciales en orden
+    _variables.scss          puntos de quiebre, área táctil, radios
+    _mixins.scss             up(), down(), motion-ok, glass-surface, backdrop-blur
+    _tokens.scss             colores como propiedades CSS (modo claro y oscuro)
+    _glass.scss              superficies de vidrio generadas desde una lista de selectores
+    _layout, _form, _buttons, _search, _cards, _about, _footer, _toast, _dialog,
+    _accessibility           un parcial por parte de la interfaz
 public/
   _headers                   cabeceras de seguridad (CSP estricta) para Cloudflare
   404.html, favicon.svg, robots.txt
@@ -70,6 +79,11 @@ public/
   “Cancelar”, foco atrapado con Tab, cierre con Escape, fondo `inert` y devolución del foco.
   Contraste AA en modo claro y oscuro, objetivos táctiles de 44 px y respeto a
   `prefers-reduced-motion`.
+- **SCSS con Sass:** los estilos están en parciales (`src/styles/`) que usan variables,
+  mapas, mixins, una función y anidación. Vite los compila con `sass` (Dart Sass 1.109.0,
+  MIT), única dependencia de desarrollo añadida para esto. Los colores siguen siendo
+  propiedades personalizadas de CSS porque cambian en tiempo de ejecución entre modo claro y
+  oscuro, algo que las variables de Sass (que se resuelven al compilar) no pueden hacer.
 - **Estilo Liquid Glass sin librerías:** superficies translúcidas con `backdrop-filter`, brillo
   en los bordes y un fondo de degradados en CSS puro. Se comprobó que el texto mantiene un
   contraste de al menos 4.5:1 incluso sobre el color más claro del fondo. Si el navegador no
@@ -93,7 +107,8 @@ Igual que la calculadora: es un sitio estático, sin código de servidor.
   repositorio, comando de build `npm run build` y comando de despliegue `npx wrangler deploy`.
 - Desde la terminal: `npm run build` y luego `npx wrangler deploy`.
 
-La dirección queda como `crud-in-vue-v3.<tu-subdominio>.workers.dev`.
+La dirección queda como `crud-in-vue-v3.<tu-subdominio>.workers.dev`. Con el repositorio conectado,
+cada push a `main` vuelve a construir y desplegar el sitio.
 
 ### Opción B: Pages subiendo archivos
 

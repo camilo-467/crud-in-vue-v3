@@ -1,0 +1,41 @@
+@use 'sass:map';
+@use 'variables' as *;
+
+/// Estilos a partir de un ancho mínimo: `@include up(lg) { ... }`.
+@mixin up($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+/// Estilos hasta un ancho máximo: `@include down(sm) { ... }`.
+@mixin down($name) {
+  @media (max-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+/// Animaciones solo si la persona no pidió reducir el movimiento.
+@mixin motion-ok {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+/// Desenfoque del vidrio con el prefijo que aún necesita Safari.
+@mixin backdrop-blur($value) {
+  -webkit-backdrop-filter: $value;
+  backdrop-filter: $value;
+}
+
+/// Superficie de vidrio: fondo translúcido, desenfoque, borde claro y brillo interior.
+@mixin glass-surface($background: var(--glass)) {
+  background: $background;
+  @include backdrop-blur(var(--blur));
+  border: 1px solid var(--glass-border);
+}
+
+/// Botón redondo o píldora con el área táctil mínima.
+@mixin tap-target {
+  min-height: $tap-target;
+}

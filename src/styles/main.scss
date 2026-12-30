@@ -1,0 +1,18 @@
+// Estilo "Liquid Glass": superficies translúcidas con desenfoque, brillo en los bordes y fondo
+// de color vivo. Todo con estilos propios, sin imágenes ni fuentes externas (cumple la CSP).
+// El texto siempre va sobre vidrio lo bastante opaco para mantener contraste AA (4.5:1).
+//
+// Cada parcial agrupa una parte de la interfaz; el orden importa por la cascada.
+@use 'tokens';
+@use 'base';
+@use 'glass';
+@use 'layout';
+@use 'form';
+@use 'buttons';
+@use 'search';
+@use 'cards';
+@use 'about';
+@use 'footer';
+@use 'toast';
+@use 'dialog';
+@use 'accessibility';

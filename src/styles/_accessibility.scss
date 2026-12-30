@@ -1,0 +1,42 @@
+/* Sin desenfoque disponible, o si la persona pide menos transparencia: superficies sólidas. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: rgb(255 255 255 / 92%);
+    --glass-strong: rgb(255 255 255 / 96%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass: rgb(16 22 38 / 94%);
+      --glass-strong: rgb(16 22 38 / 97%);
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: rgb(255 255 255 / 96%);
+    --glass-strong: rgb(255 255 255 / 98%);
+    --blur: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass: rgb(16 22 38 / 97%);
+      --glass-strong: rgb(16 22 38 / 98%);
+    }
+  }
+}
+
+/* Modo de alto contraste de Windows: bordes visibles en lugar de sombras. */
+@media (forced-colors: active) {
+  .panel,
+  .app-header,
+  .dialog,
+  .client-card,
+  .button,
+  .crud-item,
+  .toast {
+    border: 1px solid CanvasText;
+  }
+}

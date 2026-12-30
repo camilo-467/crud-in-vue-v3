@@ -1,0 +1,25 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+/* Pie con el crédito */
+.app-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.credit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: $tap-target;
+  padding: 0.6rem 1.2rem;
+  border-radius: $radius-pill;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.credit-link:hover span:not(.visually-hidden) {
+  text-decoration: underline;
+}

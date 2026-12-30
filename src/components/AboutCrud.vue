@@ -63,6 +63,10 @@ const stack = [
     text: 'Tipos para clientes, errores y resultados; el compilador revisa todo el proyecto.',
   },
   {
+    name: 'SCSS',
+    text: 'Estilos en parciales con variables, mixins, funciones y anidación, compilados con Sass por Vite.',
+  },
+  {
     name: 'Pruebas unitarias',
     text: 'Vitest y Vue Test Utils prueban las validaciones, la búsqueda, el guardado y los flujos de la interfaz.',
   },

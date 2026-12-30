@@ -1,0 +1,22 @@
+// Valores de diseño que no cambian con el tema. Los colores viven en _tokens.scss como
+// propiedades personalizadas de CSS porque cambian en tiempo de ejecución (modo claro/oscuro).
+
+// Puntos de quiebre (ancho mínimo/máximo de la ventana).
+$breakpoints: (
+  sm: 520px,
+  lg: 900px,
+);
+
+// Área táctil mínima recomendada (WCAG 2.5.8 pide 24 px; usamos 44 px por comodidad).
+$tap-target: 44px;
+
+$radius-pill: 999px;
+$layout-max-width: 1180px;
+
+// Superficies de vidrio: el mixin y la lista de selectores están en _glass.scss.
+$glass-highlight: linear-gradient(
+  160deg,
+  rgb(255 255 255 / 35%) 0%,
+  rgb(255 255 255 / 6%) 38%,
+  transparent 60%
+);

@@ -1,0 +1,58 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+/* Diálogo de confirmación */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(10 15 30 / 35%);
+  @include backdrop-blur(blur(6px));
+  z-index: 10;
+}
+
+.dialog {
+  width: min(440px, 100%);
+  background: var(--glass-strong);
+  color: var(--text);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.dialog-message {
+  margin: 0 0 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@include motion-ok {
+  .dialog {
+    animation: dialog-in 180ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  input {
+    transition: none;
+  }
+
+  .button:active {
+    transform: none;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

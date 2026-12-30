@@ -1,0 +1,76 @@
+/*
+ * Estilo "Liquid Glass": superficies translúcidas con desenfoque, brillo en los bordes y fondo
+ * de color vivo. Todo con CSS propio, sin imágenes ni fuentes externas (cumple la CSP).
+ * El texto siempre va sobre vidrio lo bastante opaco para mantener contraste AA (4.5:1).
+ */
+:root {
+  --text: #0e1726;
+  --text-muted: #2f3d52;
+  --glass: rgb(255 255 255 / 58%);
+  --glass-strong: rgb(255 255 255 / 76%);
+  --glass-border: rgb(255 255 255 / 70%);
+  --glass-edge: rgb(255 255 255 / 90%);
+  --glass-shadow: 0 12px 40px rgb(20 30 70 / 18%);
+  --input-bg: rgb(255 255 255 / 72%);
+  --input-border: rgb(30 45 70 / 45%);
+  --primary: #1b4f9c;
+  --primary-hover: #153e7c;
+  --on-primary: #ffffff;
+  --danger: #b3261e;
+  --danger-hover: #8c1d17;
+  --on-danger: #ffffff;
+  --focus: #9a3412;
+  --warning-bg: rgb(255 238 186 / 85%);
+  --warning-text: #4a3200;
+  --accent: #6d28d9;
+  --success: #146c2e;
+  --on-success: #ffffff;
+  --radius-lg: 28px;
+  --radius: 18px;
+  --blur: blur(22px) saturate(180%);
+  --bg-1: #7dd3fc;
+  --bg-2: #c4b5fd;
+  --bg-3: #fda4af;
+  --bg-4: #86efac;
+  --bg-base: #e0e7ff;
+  color-scheme: light dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Ubuntu,
+    sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f1f5f9;
+    --text-muted: #cdd6e3;
+    --glass: rgb(16 22 38 / 58%);
+    --glass-strong: rgb(16 22 38 / 80%);
+    --glass-border: rgb(255 255 255 / 16%);
+    --glass-edge: rgb(255 255 255 / 30%);
+    --glass-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+    --input-bg: rgb(10 15 28 / 60%);
+    --input-border: rgb(220 230 245 / 40%);
+    --primary: #93c5fd;
+    --primary-hover: #bfdbfe;
+    --on-primary: #0b1730;
+    --danger: #fca5a5;
+    --danger-hover: #fecaca;
+    --on-danger: #3b0a07;
+    --focus: #fdba74;
+    --warning-bg: rgb(80 60 10 / 80%);
+    --warning-text: #ffe8a8;
+    --accent: #c4b5fd;
+    --success: #86efac;
+    --on-success: #052e14;
+    --bg-1: #0e4a6e;
+    --bg-2: #3b1d78;
+    --bg-3: #7a1d3c;
+    --bg-4: #0f5132;
+    --bg-base: #0b1020;
+  }
+}

@@ -1,0 +1,74 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+/* Aviso de éxito (toast) */
+.toast-region {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 1.25rem;
+  display: flex;
+  justify-content: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(520px, 100%);
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-radius: $radius-pill;
+  background: var(--glass-strong);
+  @include backdrop-blur(var(--blur));
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--success);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    var(--glass-shadow);
+}
+
+.toast-icon {
+  flex: none;
+  color: var(--success);
+}
+
+.toast-message {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: $tap-target;
+  height: $tap-target;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+@include motion-ok {
+  .toast {
+    animation: toast-in 200ms ease-out;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
