@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
-import type { Client } from '@/types/client'
+import type { Client, ClientDraft } from '@/types/client'
+import type { SaveResult } from '@/composables/useClients'
 import { useClients, type UseClientsOptions } from '@/composables/useClients'
 import ClientForm from '@/components/ClientForm.vue'
 import SearchBar from '@/components/SearchBar.vue'
@@ -20,11 +21,13 @@ const {
   discardedOnLoad,
   setQuery,
   addClient,
+  updateClient,
   removeClient,
 } = useClients(props.clientsOptions)
 
 const announcement = ref('')
 const pendingDelete = ref<Client | null>(null)
+const editingClient = ref<Client | null>(null)
 const listHeadingRef = useTemplateRef<HTMLHeadingElement>('listHeading')
 
 const searchModel = computed({
@@ -47,8 +50,37 @@ function announce(message: string): void {
   })
 }
 
-function onSaved(fullName: string): void {
-  announce(`Cliente ${fullName} registrado.`)
+/** El formulario sirve para crear y para editar: aquí se decide cuál según el estado. */
+function saveDraft(draft: ClientDraft): SaveResult {
+  return editingClient.value ? updateClient(editingClient.value.id, draft) : addClient(draft)
+}
+
+async function onSaved(client: Client): Promise<void> {
+  if (!editingClient.value) {
+    announce(`Cliente ${client.fullName} registrado.`)
+    return
+  }
+  editingClient.value = null
+  announce(`Cliente ${client.fullName} actualizado.`)
+  await focusCardOrList(client.id)
+}
+
+function onRequestEdit(client: Client): void {
+  editingClient.value = client
+}
+
+async function onCancelEdit(): Promise<void> {
+  const client = editingClient.value
+  editingClient.value = null
+  if (client) await focusCardOrList(client.id)
+}
+
+/** Devuelve el foco al botón Editar de la tarjeta; si no se ve (por la búsqueda), al título. */
+async function focusCardOrList(id: string): Promise<void> {
+  await nextTick()
+  const button = document.getElementById(`client-${id}`)?.querySelector<HTMLElement>('.edit-button')
+  if (button) button.focus()
+  else listHeadingRef.value?.focus()
 }
 
 function onRequestDelete(client: Client): void {
@@ -63,6 +95,7 @@ async function onConfirmDelete(): Promise<void> {
   const target = pendingDelete.value
   pendingDelete.value = null
   if (!target) return
+  if (editingClient.value?.id === target.id) editingClient.value = null
   const removed = removeClient(target.id)
   if (removed) announce(`Cliente ${removed.fullName} eliminado.`)
   // La tarjeta que tenía el foco ya no existe: lo llevamos al título de la lista.
@@ -90,8 +123,16 @@ async function onConfirmDelete(): Promise<void> {
       </div>
 
       <section class="panel" aria-labelledby="form-heading">
-        <h2 id="form-heading">Registrar cliente</h2>
-        <ClientForm :save="addClient" @saved="onSaved" />
+        <h2 id="form-heading">{{ editingClient ? 'Editar cliente' : 'Registrar cliente' }}</h2>
+        <p v-if="editingClient" class="editing-note">
+          Estás editando a <strong>{{ editingClient.fullName }}</strong>.
+        </p>
+        <ClientForm
+          :save="saveDraft"
+          :editing="editingClient"
+          @saved="onSaved"
+          @cancel-edit="onCancelEdit"
+        />
       </section>
 
       <section class="panel" aria-labelledby="list-heading">
@@ -100,6 +141,7 @@ async function onConfirmDelete(): Promise<void> {
         <ClientList
           :clients="filteredClients"
           :filtered="clients.length > 0"
+          @request-edit="onRequestEdit"
           @request-delete="onRequestDelete"
         />
       </section>

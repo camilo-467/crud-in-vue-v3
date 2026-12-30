@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useId, useTemplateRef } from 'vue'
-import type { ClientDraft, ClientErrors, ClientField } from '@/types/client'
-import type { AddResult } from '@/composables/useClients'
+import { nextTick, reactive, ref, useId, useTemplateRef, watch } from 'vue'
+import type { Client, ClientDraft, ClientErrors, ClientField } from '@/types/client'
+import type { SaveResult } from '@/composables/useClients'
 import { FIELD_LIMITS } from '@/domain/clientRules'
 
-const props = defineProps<{
-  /** Guarda el borrador y devuelve el resultado (con errores por campo si falla). */
-  save: (draft: ClientDraft) => AddResult
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** Guarda el borrador y devuelve el resultado (con errores por campo si falla). */
+    save: (draft: ClientDraft) => SaveResult
+    /** Cliente que se está editando; null para registrar uno nuevo. */
+    editing?: Client | null
+  }>(),
+  { editing: null },
+)
 
 const emit = defineEmits<{
-  saved: [fullName: string]
+  saved: [client: Client]
+  'cancel-edit': []
 }>()
 
 // Orden de los campos: se usa para enfocar el primer campo con error.
@@ -43,6 +49,26 @@ async function focusField(field: ClientField): Promise<void> {
   if (input instanceof HTMLInputElement) input.focus()
 }
 
+// Al empezar a editar, el formulario se llena con los datos del cliente y recibe el foco.
+watch(
+  () => props.editing,
+  async (client) => {
+    errors.value = {}
+    if (client) {
+      Object.assign(draft, {
+        fullName: client.fullName,
+        documentId: client.documentId,
+        email: client.email,
+        phone: client.phone,
+        city: client.city,
+      })
+      await focusField('fullName')
+    } else {
+      Object.assign(draft, emptyDraft())
+    }
+  },
+)
+
 async function onSubmit(): Promise<void> {
   const result = props.save({ ...draft })
   if (!result.ok) {
@@ -52,9 +78,11 @@ async function onSubmit(): Promise<void> {
     return
   }
   errors.value = {}
+  const wasEditing = props.editing !== null
   Object.assign(draft, emptyDraft())
-  emit('saved', result.client.fullName)
-  await focusField('fullName')
+  emit('saved', result.client)
+  // Tras editar, el padre decide a dónde va el foco; tras registrar, se queda en el formulario.
+  if (!wasEditing) await focusField('fullName')
 }
 
 /** Al corregir un campo, quita su error para no dejar un mensaje desactualizado. */
@@ -167,6 +195,13 @@ function clearError(field: ClientField): void {
       <p v-if="errors.city" :id="errorId('city')" class="field-error">{{ errors.city }}</p>
     </div>
 
-    <button type="submit" class="button button-primary">Registrar cliente</button>
+    <div class="form-actions">
+      <button type="submit" class="button button-primary">
+        {{ editing ? 'Guardar cambios' : 'Registrar cliente' }}
+      </button>
+      <button v-if="editing" type="button" class="button" @click="emit('cancel-edit')">
+        Cancelar edición
+      </button>
+    </div>
   </form>
 </template>

@@ -9,7 +9,7 @@ import {
   type KeyValueStorage,
 } from '@/storage/clientStorage'
 
-export type AddResult = { ok: true; client: Client } | { ok: false; errors: ClientErrors }
+export type SaveResult = { ok: true; client: Client } | { ok: false; errors: ClientErrors }
 
 export interface UseClientsOptions {
   /** Almacenamiento a usar; por defecto localStorage. null desactiva la persistencia. */
@@ -46,14 +46,26 @@ export function useClients(options: UseClientsOptions = {}) {
     query.value = value.slice(0, MAX_QUERY_LENGTH)
   }
 
-  function addClient(draft: ClientDraft): AddResult {
+  /**
+   * Normaliza y valida un borrador. ignoreId excluye al propio cliente al comprobar
+   * documentos repetidos (caso de edición).
+   */
+  function check(draft: ClientDraft, ignoreId?: string): SaveResult | ClientDraft {
     const normalized = normalizeDraft(draft)
     const errors = validateDraft(normalized)
-
-    if (!errors.documentId && clients.value.some((c) => c.documentId === normalized.documentId)) {
+    const duplicated = clients.value.some(
+      (c) => c.id !== ignoreId && c.documentId === normalized.documentId,
+    )
+    if (!errors.documentId && duplicated) {
       errors.documentId = 'Ya hay un cliente registrado con ese documento.'
     }
-    if (hasErrors(errors)) return { ok: false, errors }
+    return hasErrors(errors) ? { ok: false, errors } : normalized
+  }
+
+  function addClient(draft: ClientDraft): SaveResult {
+    const checked = check(draft)
+    if ('ok' in checked) return checked
+    const normalized = checked
 
     if (clients.value.length >= MAX_CLIENTS) {
       return {
@@ -69,6 +81,26 @@ export function useClients(options: UseClientsOptions = {}) {
     })
     // Los más recientes primero.
     clients.value = [client, ...clients.value]
+    persist()
+    return { ok: true, client }
+  }
+
+  /** Actualiza los datos de un cliente existente; conserva su id y su fecha de registro. */
+  function updateClient(id: string, draft: ClientDraft): SaveResult {
+    const current = findClient(id)
+    if (!current) {
+      return { ok: false, errors: { fullName: 'Este cliente ya no existe. Recarga la lista.' } }
+    }
+    const checked = check(draft, id)
+    if ('ok' in checked) return checked
+
+    const client: Client = Object.freeze({
+      ...checked,
+      id: current.id,
+      createdAt: current.createdAt,
+      updatedAt: now().toISOString(),
+    })
+    clients.value = clients.value.map((c) => (c.id === id ? client : c))
     persist()
     return { ok: true, client }
   }
@@ -94,6 +126,7 @@ export function useClients(options: UseClientsOptions = {}) {
     discardedOnLoad,
     setQuery,
     addClient,
+    updateClient,
     findClient,
     removeClient,
   }

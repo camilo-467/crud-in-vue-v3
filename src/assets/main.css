@@ -301,11 +301,6 @@ input[aria-invalid='true'] {
   overflow-wrap: anywhere;
 }
 
-.client-card .button {
-  grid-column: 1 / -1;
-  justify-self: end;
-}
-
 .empty-state {
   color: var(--text-muted);
   margin: 0;
@@ -354,4 +349,21 @@ input[aria-invalid='true'] {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+/* Edición */
+.editing-note {
+  color: var(--text-muted);
+}
+
+.form-actions,
+.client-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.client-card-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
 }

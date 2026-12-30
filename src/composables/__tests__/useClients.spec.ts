@@ -93,4 +93,55 @@ describe('useClients', () => {
     expect(store.persisted.value).toBe(false)
     expect(store.clients.value).toHaveLength(1)
   })
+
+  it('edita un cliente: conserva id y fecha de registro, y guarda la fecha de edición', () => {
+    const storage = memoryStorage()
+    let clock = new Date('2026-12-28T10:00:00.000Z')
+    const store = useClients({ storage, createId, now: () => clock })
+    const added = store.addClient(draft())
+    if (!added.ok) throw new Error('debería haberse agregado')
+
+    clock = new Date('2026-12-30T08:00:00.000Z')
+    const result = store.updateClient(added.client.id, draft({ fullName: 'Ana María Gómez' }))
+
+    expect(result).toMatchObject({
+      ok: true,
+      client: {
+        id: added.client.id,
+        fullName: 'Ana María Gómez',
+        createdAt: '2026-12-28T10:00:00.000Z',
+        updatedAt: '2026-12-30T08:00:00.000Z',
+      },
+    })
+    expect(store.clients.value).toHaveLength(1)
+    expect(JSON.parse(storage.data[STORAGE_KEY] ?? '[]')[0].fullName).toBe('Ana María Gómez')
+  })
+
+  it('al editar permite conservar el propio documento pero no usar el de otro cliente', () => {
+    const store = useClients({ storage: null, createId, now })
+    const ana = store.addClient(draft())
+    store.addClient(
+      draft({ fullName: 'José Ruiz', documentId: '222222', email: 'jose@example.com' }),
+    )
+    if (!ana.ok) throw new Error('debería haberse agregado')
+
+    expect(store.updateClient(ana.client.id, draft({ phone: '3110000000' })).ok).toBe(true)
+    expect(store.updateClient(ana.client.id, draft({ documentId: '222222' }))).toMatchObject({
+      ok: false,
+      errors: { documentId: expect.stringMatching(/Ya hay un cliente/) },
+    })
+  })
+
+  it('no edita si los datos son inválidos o el cliente no existe', () => {
+    const store = useClients({ storage: null, createId, now })
+    const ana = store.addClient(draft())
+    if (!ana.ok) throw new Error('debería haberse agregado')
+
+    expect(store.updateClient(ana.client.id, draft({ email: 'malo' }))).toMatchObject({
+      ok: false,
+      errors: { email: expect.any(String) },
+    })
+    expect(store.clients.value[0]?.email).toBe('ana@example.com')
+    expect(store.updateClient('no-existe', draft()).ok).toBe(false)
+  })
 })

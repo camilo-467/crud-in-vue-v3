@@ -80,8 +80,9 @@ describe('isValidClient', () => {
     createdAt: '2026-12-28T10:00:00.000Z',
   }
 
-  it('acepta un cliente bien formado', () => {
+  it('acepta un cliente bien formado, con o sin fecha de edición', () => {
     expect(isValidClient(stored)).toBe(true)
+    expect(isValidClient({ ...stored, updatedAt: '2026-12-30T08:00:00.000Z' })).toBe(true)
   })
 
   it.each([
@@ -92,6 +93,7 @@ describe('isValidClient', () => {
     ['campo con tipo incorrecto', { ...stored, phone: 3001234567 }],
     ['nombre con HTML', { ...stored, fullName: '<img src=x onerror=alert(1)>' }],
     ['correo sin normalizar', { ...stored, email: 'MARIA@example.com' }],
+    ['fecha de edición inválida', { ...stored, updatedAt: 'mañana' }],
   ])('rechaza %s', (_label, value) => {
     expect(isValidClient(value)).toBe(false)
   })

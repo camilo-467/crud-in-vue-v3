@@ -9,6 +9,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
+  'request-edit': [client: Client]
   'request-delete': [client: Client]
 }>()
 </script>
@@ -16,7 +17,11 @@ const emit = defineEmits<{
 <template>
   <ul v-if="clients.length > 0" class="client-list">
     <li v-for="client in clients" :key="client.id">
-      <ClientCard :client="client" @request-delete="emit('request-delete', $event)" />
+      <ClientCard
+        :client="client"
+        @request-edit="emit('request-edit', $event)"
+        @request-delete="emit('request-delete', $event)"
+      />
     </li>
   </ul>
   <p v-else-if="filtered" class="empty-state">Ningún cliente coincide con la búsqueda.</p>

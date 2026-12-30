@@ -135,4 +135,43 @@ describe('App', () => {
       'Cliente Ana Gómez eliminado.',
     )
   })
+
+  it('edita un cliente desde su tarjeta y devuelve el foco a su botón Editar', async () => {
+    const w = mountApp()
+    await register(w, ana)
+    await w.find('button[aria-label="Editar a Ana Gómez"]').trigger('click')
+    await flushPromises()
+
+    expect(w.find('#form-heading').text()).toBe('Editar cliente')
+    const nameInput = w.find('input[name="fullName"]')
+    expect((nameInput.element as HTMLInputElement).value).toBe('Ana Gómez')
+    expect(document.activeElement).toBe(nameInput.element)
+
+    await nameInput.setValue('Ana María Gómez')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(w.findAll('.client-card h3').map((h) => h.text())).toEqual(['Ana María Gómez'])
+    expect(w.find('#form-heading').text()).toBe('Registrar cliente')
+    expect(w.text()).toContain('Editado')
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Editar a Ana María Gómez')
+    expect(w.find('[role="status"][aria-live="polite"]').text()).toBe(
+      'Cliente Ana María Gómez actualizado.',
+    )
+  })
+
+  it('cancela la edición sin cambiar nada', async () => {
+    const w = mountApp()
+    await register(w, ana)
+    await w.find('button[aria-label="Editar a Ana Gómez"]').trigger('click')
+    await flushPromises()
+    await w.find('input[name="fullName"]').setValue('Otro Nombre')
+    const cancel = w.findAll('button').find((b) => b.text() === 'Cancelar edición')
+    await cancel?.trigger('click')
+    await flushPromises()
+
+    expect(w.findAll('.client-card h3').map((h) => h.text())).toEqual(['Ana Gómez'])
+    expect((w.find('input[name="fullName"]').element as HTMLInputElement).value).toBe('')
+    expect(w.find('#form-heading').text()).toBe('Registrar cliente')
+  })
 })

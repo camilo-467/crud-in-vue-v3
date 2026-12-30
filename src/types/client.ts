@@ -8,6 +8,8 @@ export interface Client {
   readonly city: string
   /** Fecha de registro en formato ISO 8601. */
   readonly createdAt: string
+  /** Fecha de la última edición en formato ISO 8601, si se editó. */
+  readonly updatedAt?: string
 }
 
 /** Datos tal como llegan del formulario, antes de validar. */

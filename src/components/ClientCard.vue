@@ -8,19 +8,20 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  'request-edit': [client: Client]
   'request-delete': [client: Client]
 }>()
 
 const titleId = useId()
-const registeredOn = computed(() =>
-  new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium' }).format(
-    new Date(props.client.createdAt),
-  ),
+const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium' })
+const registeredOn = computed(() => dateFormat.format(new Date(props.client.createdAt)))
+const updatedOn = computed(() =>
+  props.client.updatedAt ? dateFormat.format(new Date(props.client.updatedAt)) : '',
 )
 </script>
 
 <template>
-  <article class="client-card" :aria-labelledby="titleId">
+  <article :id="`client-${client.id}`" class="client-card" :aria-labelledby="titleId">
     <div class="client-card-avatar">
       <UserIcon />
     </div>
@@ -49,15 +50,31 @@ const registeredOn = computed(() =>
             <time :datetime="client.createdAt">{{ registeredOn }}</time>
           </dd>
         </div>
+        <div v-if="client.updatedAt">
+          <dt>Editado</dt>
+          <dd>
+            <time :datetime="client.updatedAt">{{ updatedOn }}</time>
+          </dd>
+        </div>
       </dl>
     </div>
-    <button
-      type="button"
-      class="button button-danger-outline"
-      :aria-label="`Eliminar a ${client.fullName}`"
-      @click="emit('request-delete', client)"
-    >
-      Eliminar
-    </button>
+    <div class="client-card-actions">
+      <button
+        type="button"
+        class="button edit-button"
+        :aria-label="`Editar a ${client.fullName}`"
+        @click="emit('request-edit', client)"
+      >
+        Editar
+      </button>
+      <button
+        type="button"
+        class="button button-danger-outline"
+        :aria-label="`Eliminar a ${client.fullName}`"
+        @click="emit('request-delete', client)"
+      >
+        Eliminar
+      </button>
+    </div>
   </article>
 </template>

@@ -132,6 +132,11 @@ export function isValidClient(value: unknown): value is Client {
   const candidate = record as Record<(typeof textFields)[number], string>
   if (!UUID_PATTERN.test(candidate.id)) return false
   if (Number.isNaN(Date.parse(candidate.createdAt))) return false
+  if (
+    record.updatedAt !== undefined &&
+    (typeof record.updatedAt !== 'string' || Number.isNaN(Date.parse(record.updatedAt)))
+  )
+    return false
 
   const draft: ClientDraft = {
     fullName: candidate.fullName,
