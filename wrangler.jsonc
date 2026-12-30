@@ -1,0 +1,11 @@
+{
+  // Despliegue como sitio estático en Cloudflare Workers (static assets).
+  // No hay código de Worker: solo se sirve ./dist (el resultado de `npm run build`), con _headers.
+  "name": "crud-clientes-vue",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Es una sola página sin rutas: las direcciones que no existen devuelven 404.
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import type { Client } from '@/types/client'
+import { useClients, type UseClientsOptions } from '@/composables/useClients'
+import ClientForm from '@/components/ClientForm.vue'
+import SearchBar from '@/components/SearchBar.vue'
+import ClientList from '@/components/ClientList.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+
+const props = defineProps<{
+  /** Solo para pruebas: permite inyectar almacenamiento, ids y reloj. */
+  clientsOptions?: UseClientsOptions
+}>()
+
+const {
+  clients,
+  filteredClients,
+  query,
+  persisted,
+  discardedOnLoad,
+  setQuery,
+  addClient,
+  removeClient,
+} = useClients(props.clientsOptions)
+
+const announcement = ref('')
+const pendingDelete = ref<Client | null>(null)
+const listHeadingRef = useTemplateRef<HTMLHeadingElement>('listHeading')
+
+const searchModel = computed({
+  get: () => query.value,
+  set: (value: string) => setQuery(value),
+})
+
+const resultsLabel = computed(() => {
+  const total = clients.value.length
+  const shown = filteredClients.value.length
+  if (query.value.trim() === '') return total === 1 ? '1 cliente' : `${total} clientes`
+  return `${shown} de ${total} ${total === 1 ? 'cliente' : 'clientes'}`
+})
+
+function announce(message: string): void {
+  // Vaciar primero asegura que el lector de pantalla repita mensajes iguales.
+  announcement.value = ''
+  void nextTick(() => {
+    announcement.value = message
+  })
+}
+
+function onSaved(fullName: string): void {
+  announce(`Cliente ${fullName} registrado.`)
+}
+
+function onRequestDelete(client: Client): void {
+  pendingDelete.value = client
+}
+
+function onCancelDelete(): void {
+  pendingDelete.value = null
+}
+
+async function onConfirmDelete(): Promise<void> {
+  const target = pendingDelete.value
+  pendingDelete.value = null
+  if (!target) return
+  const removed = removeClient(target.id)
+  if (removed) announce(`Cliente ${removed.fullName} eliminado.`)
+  // La tarjeta que tenía el foco ya no existe: lo llevamos al título de la lista.
+  await nextTick()
+  listHeadingRef.value?.focus()
+}
+</script>
+
+<template>
+  <div class="layout">
+    <header class="app-header">
+      <h1>Clientes</h1>
+      <p class="app-subtitle">
+        Registra, busca y elimina clientes. Los datos se guardan solo en este navegador.
+      </p>
+    </header>
+
+    <main class="app-main">
+      <div v-if="!persisted" class="notice notice-warning" role="alert">
+        No se pudieron guardar los cambios en este navegador. Seguirán aquí hasta que cierres la
+        pestaña.
+      </div>
+      <div v-if="discardedOnLoad > 0" class="notice notice-warning" role="status">
+        Se ignoraron {{ discardedOnLoad }} registros guardados que no eran válidos.
+      </div>
+
+      <section class="panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">Registrar cliente</h2>
+        <ClientForm :save="addClient" @saved="onSaved" />
+      </section>
+
+      <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading" ref="listHeading" tabindex="-1">Lista de clientes</h2>
+        <SearchBar v-model="searchModel" :results-label="resultsLabel" />
+        <ClientList
+          :clients="filteredClients"
+          :filtered="clients.length > 0"
+          @request-delete="onRequestDelete"
+        />
+      </section>
+    </main>
+
+    <p class="visually-hidden" role="status" aria-live="polite">{{ announcement }}</p>
+
+    <ConfirmDialog
+      :open="pendingDelete !== null"
+      title="Eliminar cliente"
+      :message="`¿Estás seguro de eliminar a ${pendingDelete?.fullName ?? ''}? Esta acción no se puede deshacer.`"
+      confirm-label="Sí, eliminar"
+      cancel-label="Cancelar"
+      @confirm="onConfirmDelete"
+      @cancel="onCancelDelete"
+    />
+  </div>
+</template>

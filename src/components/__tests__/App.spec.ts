@@ -1,0 +1,138 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import App from '@/App.vue'
+import type { UseClientsOptions } from '@/composables/useClients'
+
+let wrapper: VueWrapper | undefined
+
+function mountApp(): VueWrapper {
+  const root = document.createElement('div')
+  root.id = 'app'
+  document.body.append(root)
+  let counter = 0
+  const clientsOptions: UseClientsOptions = {
+    storage: null,
+    createId: () => `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`,
+    now: () => new Date('2026-12-28T10:00:00.000Z'),
+  }
+  wrapper = mount(App, { props: { clientsOptions }, attachTo: root })
+  return wrapper
+}
+
+async function register(w: VueWrapper, data: Record<string, string>): Promise<void> {
+  for (const [name, value] of Object.entries(data)) {
+    await w.find(`input[name="${name}"]`).setValue(value)
+  }
+  await w.find('form').trigger('submit')
+  await flushPromises()
+}
+
+function dialog(): HTMLElement | null {
+  return document.body.querySelector<HTMLElement>('[role="alertdialog"]')
+}
+
+afterEach(() => {
+  wrapper?.unmount()
+  wrapper = undefined
+  document.body.innerHTML = ''
+})
+
+const ana = {
+  fullName: 'Ana Gómez',
+  documentId: '1053778899',
+  email: 'ana@example.com',
+  phone: '3001234567',
+}
+const jose = {
+  fullName: 'José Ruiz',
+  documentId: '222222',
+  email: 'jose@example.com',
+  phone: '3109876543',
+  city: 'Manizales',
+}
+
+describe('App', () => {
+  it('muestra el estado vacío al inicio', () => {
+    const w = mountApp()
+    expect(w.text()).toContain('Todavía no hay clientes')
+  })
+
+  it('registra un cliente y lo muestra en una tarjeta con icono y nombre', async () => {
+    const w = mountApp()
+    await register(w, ana)
+    const card = w.find('.client-card')
+    expect(card.find('svg[aria-hidden="true"]').exists()).toBe(true)
+    expect(card.find('h3').text()).toBe('Ana Gómez')
+    expect((w.find('input[name="fullName"]').element as HTMLInputElement).value).toBe('')
+    expect(w.find('[role="status"][aria-live="polite"]').text()).toBe(
+      'Cliente Ana Gómez registrado.',
+    )
+  })
+
+  it('muestra los errores, marca el campo y enfoca el primero inválido', async () => {
+    const w = mountApp()
+    await register(w, { ...ana, email: 'malo' })
+    const email = w.find('input[name="email"]')
+    expect(email.attributes('aria-invalid')).toBe('true')
+    expect(w.text()).toContain('Escribe un correo válido')
+    expect(document.activeElement).toBe(email.element)
+    expect(w.findAll('.client-card')).toHaveLength(0)
+  })
+
+  it('pinta como texto lo que parezca HTML (sin inyección)', async () => {
+    const w = mountApp()
+    await register(w, { ...ana, fullName: '<img src=x onerror=alert(1)>' })
+    expect(w.find('img').exists()).toBe(false)
+    expect(w.findAll('.client-card')).toHaveLength(0)
+  })
+
+  it('busca clientes por nombre sin importar tildes', async () => {
+    const w = mountApp()
+    await register(w, ana)
+    await register(w, jose)
+    await w.find('input[type="search"]').setValue('jose')
+    const names = w.findAll('.client-card h3').map((h) => h.text())
+    expect(names).toEqual(['José Ruiz'])
+    expect(w.text()).toContain('1 de 2 clientes')
+
+    await w.find('input[type="search"]').setValue('nadie')
+    expect(w.text()).toContain('Ningún cliente coincide')
+  })
+
+  it('pide confirmación antes de eliminar y cancela sin borrar', async () => {
+    const w = mountApp()
+    await register(w, ana)
+    await w.find('button[aria-label="Eliminar a Ana Gómez"]').trigger('click')
+    await flushPromises()
+
+    expect(dialog()?.textContent).toContain('¿Estás seguro de eliminar a Ana Gómez?')
+    const cancel = Array.from(dialog()?.querySelectorAll('button') ?? []).find(
+      (b) => b.textContent?.trim() === 'Cancelar',
+    )
+    cancel?.click()
+    await flushPromises()
+    expect(dialog()).toBeNull()
+    expect(w.findAll('.client-card')).toHaveLength(1)
+  })
+
+  it('elimina al confirmar y lleva el foco al título de la lista', async () => {
+    const w = mountApp()
+    await register(w, ana)
+    await register(w, jose)
+    await w.find('button[aria-label="Eliminar a Ana Gómez"]').trigger('click')
+    await flushPromises()
+
+    const confirm = Array.from(dialog()?.querySelectorAll('button') ?? []).find(
+      (b) => b.textContent?.trim() === 'Sí, eliminar',
+    )
+    confirm?.click()
+    await flushPromises()
+
+    expect(dialog()).toBeNull()
+    expect(w.findAll('.client-card h3').map((h) => h.text())).toEqual(['José Ruiz'])
+    expect(document.activeElement?.id).toBe('list-heading')
+    expect(w.find('[role="status"][aria-live="polite"]').text()).toBe(
+      'Cliente Ana Gómez eliminado.',
+    )
+  })
+})
