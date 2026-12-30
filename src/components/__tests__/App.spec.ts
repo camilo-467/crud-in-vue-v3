@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import App from '@/App.vue'
 import type { UseClientsOptions } from '@/composables/useClients'
@@ -64,9 +64,7 @@ describe('App', () => {
     expect(card.find('svg[aria-hidden="true"]').exists()).toBe(true)
     expect(card.find('h3').text()).toBe('Ana Gómez')
     expect((w.find('input[name="fullName"]').element as HTMLInputElement).value).toBe('')
-    expect(w.find('[role="status"][aria-live="polite"]').text()).toBe(
-      'Cliente Ana Gómez registrado.',
-    )
+    expect(w.find('.visually-hidden[role="status"]').text()).toBe('Cliente Ana Gómez registrado.')
   })
 
   it('muestra los errores, marca el campo y enfoca el primero inválido', async () => {
@@ -131,8 +129,9 @@ describe('App', () => {
     expect(dialog()).toBeNull()
     expect(w.findAll('.client-card h3').map((h) => h.text())).toEqual(['José Ruiz'])
     expect(document.activeElement?.id).toBe('list-heading')
-    expect(w.find('[role="status"][aria-live="polite"]').text()).toBe(
-      'Cliente Ana Gómez eliminado.',
+    // Aviso visible de éxito tras eliminar.
+    expect(w.find('.toast-region[role="status"]').text()).toContain(
+      'Se eliminó correctamente a Ana Gómez.',
     )
   })
 
@@ -155,7 +154,7 @@ describe('App', () => {
     expect(w.find('#form-heading').text()).toBe('Registrar cliente')
     expect(w.text()).toContain('Editado')
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Editar a Ana María Gómez')
-    expect(w.find('[role="status"][aria-live="polite"]').text()).toBe(
+    expect(w.find('.visually-hidden[role="status"]').text()).toBe(
       'Cliente Ana María Gómez actualizado.',
     )
   })
@@ -197,5 +196,33 @@ describe('App', () => {
     expect(icon.attributes('aria-hidden')).toBe('true')
     // El icono va antes del texto.
     expect(link.element.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+  })
+
+  it('el aviso de eliminación se oculta solo y también con el botón Cerrar', async () => {
+    vi.useFakeTimers()
+    try {
+      const w = mountApp()
+      await register(w, ana)
+      await register(w, jose)
+
+      for (const name of ['Ana Gómez', 'José Ruiz']) {
+        await w.find(`button[aria-label="Eliminar a ${name}"]`).trigger('click')
+        await flushPromises()
+        Array.from(dialog()?.querySelectorAll('button') ?? [])
+          .find((b) => b.textContent?.trim() === 'Sí, eliminar')
+          ?.click()
+        await flushPromises()
+        expect(w.find('.toast').text()).toContain(`Se eliminó correctamente a ${name}.`)
+
+        if (name === 'Ana Gómez') {
+          await vi.advanceTimersByTimeAsync(6000)
+        } else {
+          await w.find('button[aria-label="Cerrar aviso"]').trigger('click')
+        }
+        expect(w.find('.toast').exists()).toBe(false)
+      }
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

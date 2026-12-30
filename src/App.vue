@@ -9,6 +9,7 @@ import ClientList from '@/components/ClientList.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import AboutCrud from '@/components/AboutCrud.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import SuccessToast from '@/components/SuccessToast.vue'
 
 const props = defineProps<{
   /** Solo para pruebas: permite inyectar almacenamiento, ids y reloj. */
@@ -28,6 +29,8 @@ const {
 } = useClients(props.clientsOptions)
 
 const announcement = ref('')
+/** Aviso visible de éxito (por ejemplo, tras eliminar). */
+const toastMessage = ref<string | null>(null)
 const pendingDelete = ref<Client | null>(null)
 const editingClient = ref<Client | null>(null)
 const listHeadingRef = useTemplateRef<HTMLHeadingElement>('listHeading')
@@ -86,6 +89,7 @@ async function focusCardOrList(id: string): Promise<void> {
 }
 
 function onRequestDelete(client: Client): void {
+  toastMessage.value = null
   pendingDelete.value = client
 }
 
@@ -99,7 +103,8 @@ async function onConfirmDelete(): Promise<void> {
   if (!target) return
   if (editingClient.value?.id === target.id) editingClient.value = null
   const removed = removeClient(target.id)
-  if (removed) announce(`Cliente ${removed.fullName} eliminado.`)
+  // El aviso visible ya es una región role="status": no se repite en la región oculta.
+  if (removed) toastMessage.value = `Se eliminó correctamente a ${removed.fullName}.`
   // La tarjeta que tenía el foco ya no existe: lo llevamos al título de la lista.
   await nextTick()
   listHeadingRef.value?.focus()
@@ -111,7 +116,7 @@ async function onConfirmDelete(): Promise<void> {
     <header class="app-header">
       <h1>Clientes</h1>
       <p class="app-subtitle">
-        Registra, busca y elimina clientes. Los datos se guardan solo en este navegador.
+        Registra, busca, edita y elimina clientes. Los datos se guardan solo en este navegador.
       </p>
     </header>
 
@@ -152,6 +157,8 @@ async function onConfirmDelete(): Promise<void> {
     </main>
 
     <AppFooter />
+
+    <SuccessToast :message="toastMessage" @close="toastMessage = null" />
 
     <p class="visually-hidden" role="status" aria-live="polite">{{ announcement }}</p>
 

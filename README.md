@@ -15,7 +15,9 @@ Creado por [Juan Camilo Corrales Ortiz](https://github.com/camilo-467).
 - **Buscar:** filtra por nombre, documento, correo o ciudad, sin importar tildes ni mayúsculas.
 - **Editar:** el botón Editar de cada tarjeta carga sus datos en el formulario; al guardar se
   conserva el id y la fecha de registro, y se anota la fecha de edición.
-- **Eliminar:** pide confirmación con un diálogo: “¿Estás seguro de eliminar a …?”.
+- **Eliminar:** pide confirmación con un diálogo: “¿Estás seguro de eliminar a …?”, y al
+  terminar muestra un aviso: “Se eliminó correctamente a …”. El aviso se cierra solo a los 6 s
+  (se pausa con el mouse encima o con el foco) o con su botón Cerrar.
 - **¿Qué es un CRUD?:** una sección de la página explica las cuatro operaciones, cómo está hecha
   la app (TypeScript, pruebas unitarias, validaciones) y las reglas de cada campo.
 

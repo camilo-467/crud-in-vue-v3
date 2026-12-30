@@ -25,7 +25,7 @@ const operations = [
     letter: 'D',
     name: 'Eliminar',
     english: 'Delete',
-    text: 'Borrar un cliente después de confirmarlo en una ventana emergente.',
+    text: 'Borrar un cliente después de confirmarlo en una ventana emergente; un aviso confirma que se eliminó.',
   },
 ] as const
 
