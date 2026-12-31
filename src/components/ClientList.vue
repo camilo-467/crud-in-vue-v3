@@ -15,7 +15,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <ul v-if="clients.length > 0" class="client-list">
+  <!-- TransitionGroup anima la entrada, la salida y el reacomodo de las tarjetas. -->
+  <TransitionGroup name="card" tag="ul" class="client-list">
     <li v-for="client in clients" :key="client.id">
       <ClientCard
         :client="client"
@@ -23,7 +24,13 @@ const emit = defineEmits<{
         @request-delete="emit('request-delete', $event)"
       />
     </li>
-  </ul>
-  <p v-else-if="filtered" class="empty-state">Ningún cliente coincide con la búsqueda.</p>
-  <p v-else class="empty-state">Todavía no hay clientes. Registra el primero con el formulario.</p>
+  </TransitionGroup>
+  <Transition name="fade" mode="out-in">
+    <p v-if="clients.length === 0 && filtered" key="no-results" class="empty-state">
+      Ningún cliente coincide con la búsqueda.
+    </p>
+    <p v-else-if="clients.length === 0" key="empty" class="empty-state">
+      Todavía no hay clientes. Registra el primero con el formulario.
+    </p>
+  </Transition>
 </template>

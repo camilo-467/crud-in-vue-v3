@@ -16,8 +16,9 @@
     inset 0 1px 0 var(--glass-edge),
     0 4px 14px rgb(20 30 70 / 12%);
   transition:
-    transform 120ms,
-    background-color 150ms;
+    transform $duration-fast $ease-out,
+    background-color $duration-fast,
+    box-shadow $duration-fast;
 }
 
 .button:hover {

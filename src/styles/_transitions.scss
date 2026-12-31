@@ -1,0 +1,85 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// Clases que usan <Transition> y <TransitionGroup> de Vue. Solo existen si la persona no
+// pidió reducir el movimiento: sin estas reglas, Vue termina la transición al instante.
+@include motion-ok {
+  // Tarjetas de clientes: entran, salen y se reacomodan (técnica FLIP con .card-move).
+  .card-enter-active,
+  .card-leave-active {
+    transition:
+      opacity $duration-base $ease-out,
+      transform $duration-base $ease-out;
+  }
+
+  .card-enter-from,
+  .card-leave-to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+
+  .card-move {
+    transition: transform $duration-base $ease-out;
+  }
+
+  // Aparición suave de textos (estado vacío, aviso de edición).
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity $duration-fast ease;
+  }
+
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+  }
+
+  // Mensajes de error de cada campo.
+  .field-error-enter-active,
+  .field-error-leave-active {
+    transition:
+      opacity $duration-fast ease,
+      transform $duration-fast ease;
+  }
+
+  .field-error-enter-from,
+  .field-error-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  // Diálogo de confirmación: el fondo se desvanece y el panel sube un poco.
+  .modal-enter-active,
+  .modal-leave-active {
+    transition: opacity $duration-base ease;
+
+    .dialog {
+      transition:
+        opacity $duration-base $ease-out,
+        transform $duration-base $ease-out;
+    }
+  }
+
+  .modal-enter-from,
+  .modal-leave-to {
+    opacity: 0;
+
+    .dialog {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+  }
+
+  // Aviso de éxito: sube desde abajo.
+  .toast-slide-enter-active,
+  .toast-slide-leave-active {
+    transition:
+      opacity $duration-base $ease-out,
+      transform $duration-base $ease-out;
+  }
+
+  .toast-slide-enter-from,
+  .toast-slide-leave-to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

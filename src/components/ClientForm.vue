@@ -114,9 +114,11 @@ function clearError(field: ClientField): void {
         :aria-describedby="describedBy('fullName')"
         @input="clearError('fullName')"
       />
-      <p v-if="errors.fullName" :id="errorId('fullName')" class="field-error">
-        {{ errors.fullName }}
-      </p>
+      <Transition name="field-error">
+        <p v-if="errors.fullName" :id="errorId('fullName')" class="field-error">
+          {{ errors.fullName }}
+        </p>
+      </Transition>
     </div>
 
     <div class="field">
@@ -137,9 +139,11 @@ function clearError(field: ClientField): void {
         @input="clearError('documentId')"
       />
       <p :id="`${uid}-documentId-hint`" class="field-hint">Cédula, pasaporte o NIT, sin puntos.</p>
-      <p v-if="errors.documentId" :id="errorId('documentId')" class="field-error">
-        {{ errors.documentId }}
-      </p>
+      <Transition name="field-error">
+        <p v-if="errors.documentId" :id="errorId('documentId')" class="field-error">
+          {{ errors.documentId }}
+        </p>
+      </Transition>
     </div>
 
     <div class="field">
@@ -157,7 +161,9 @@ function clearError(field: ClientField): void {
         :aria-describedby="describedBy('email')"
         @input="clearError('email')"
       />
-      <p v-if="errors.email" :id="errorId('email')" class="field-error">{{ errors.email }}</p>
+      <Transition name="field-error">
+        <p v-if="errors.email" :id="errorId('email')" class="field-error">{{ errors.email }}</p>
+      </Transition>
     </div>
 
     <div class="field">
@@ -176,7 +182,9 @@ function clearError(field: ClientField): void {
         @input="clearError('phone')"
       />
       <p :id="`${uid}-phone-hint`" class="field-hint">Por ejemplo +57 300 123 4567.</p>
-      <p v-if="errors.phone" :id="errorId('phone')" class="field-error">{{ errors.phone }}</p>
+      <Transition name="field-error">
+        <p v-if="errors.phone" :id="errorId('phone')" class="field-error">{{ errors.phone }}</p>
+      </Transition>
     </div>
 
     <div class="field">
@@ -192,7 +200,9 @@ function clearError(field: ClientField): void {
         :aria-describedby="describedBy('city')"
         @input="clearError('city')"
       />
-      <p v-if="errors.city" :id="errorId('city')" class="field-error">{{ errors.city }}</p>
+      <Transition name="field-error">
+        <p v-if="errors.city" :id="errorId('city')" class="field-error">{{ errors.city }}</p>
+      </Transition>
     </div>
 
     <div class="form-actions">

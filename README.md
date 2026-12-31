@@ -58,6 +58,7 @@ src/
     _mixins.scss             up(), down(), motion-ok, glass-surface, backdrop-blur
     _tokens.scss             colores como propiedades CSS (modo claro y oscuro)
     _glass.scss              superficies de vidrio generadas desde una lista de selectores
+    _transitions.scss        clases de <Transition>/<TransitionGroup> (sin "reducir movimiento")
     _layout, _form, _buttons, _search, _cards, _about, _footer, _toast, _dialog,
     _accessibility           un parcial por parte de la interfaz
 public/
@@ -89,6 +90,15 @@ public/
   contraste de al menos 4.5:1 incluso sobre el color más claro del fondo. Si el navegador no
   admite el desenfoque, o la persona activa “reducir transparencia”, las superficies pasan a ser
   sólidas; en modo de alto contraste se dibujan bordes.
+- **Transiciones:** `<TransitionGroup>` anima la entrada, la salida y el reacomodo de las
+  tarjetas (FLIP); `<Transition>` anima el diálogo, el aviso de éxito, los errores de cada campo
+  y los estados vacíos. Las clases viven en `_transitions.scss` dentro de
+  `prefers-reduced-motion: no-preference`: si la persona pide reducir el movimiento, no hay
+  animaciones.
+- **Responsive (mobile first en lo que importa):** debajo de 520 px se reducen márgenes, radios
+  y desenfoque, los botones de las tarjetas se reparten el ancho, los del formulario y el
+  diálogo ocupan todo el ancho, y se respetan las zonas seguras (`env(safe-area-inset-*)`). Las
+  rejillas usan `minmax(min(…, 100%), 1fr)` para no desbordarse en pantallas de 320 px.
 - **Icono de GitHub:** es la marca oficial de Octicons (`@primer/octicons` 19.44.0, MIT),
   copiada como SVG en `GitHubIcon.vue`, sin instalar el paquete.
 - **Sin dependencias de ejecución salvo Vue.** El resto son herramientas de desarrollo.

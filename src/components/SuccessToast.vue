@@ -39,36 +39,31 @@ onBeforeUnmount(stopTimer)
     (WCAG 2.2.1).
   -->
   <div class="toast-region" role="status" aria-live="polite">
-    <div
-      v-if="message"
-      class="toast"
-      @mouseenter="stopTimer"
-      @mouseleave="startTimer"
-      @focusin="stopTimer"
-      @focusout="startTimer"
-    >
-      <svg
-        class="toast-icon"
-        viewBox="0 0 24 24"
-        width="24"
-        height="24"
-        aria-hidden="true"
-        focusable="false"
+    <Transition name="toast-slide">
+      <div
+        v-if="message"
+        class="toast"
+        @mouseenter="stopTimer"
+        @mouseleave="startTimer"
+        @focusin="stopTimer"
+        @focusout="startTimer"
       >
-        <circle cx="12" cy="12" r="11" fill="currentColor" />
-        <path
-          d="M7 12.5l3.2 3.2L17 9"
-          fill="none"
-          stroke="var(--on-success)"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      <p class="toast-message">{{ message }}</p>
-      <button type="button" class="toast-close" aria-label="Cerrar aviso" @click="emit('close')">
-        <span aria-hidden="true">×</span>
-      </button>
-    </div>
+        <svg
+          class="toast-icon"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="11" fill="currentColor" />
+          <path d="M7 12.5l3.2 3.2L17 9" class="toast-check" />
+        </svg>
+        <p class="toast-message">{{ message }}</p>
+        <button type="button" class="toast-close" aria-label="Cerrar aviso" @click="emit('close')">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </Transition>
   </div>
 </template>

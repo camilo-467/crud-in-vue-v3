@@ -18,6 +18,11 @@
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
+  text-align: center;
+
+  @include down(sm) {
+    border-radius: var(--radius);
+  }
 }
 
 .credit-link:hover span:not(.visually-hidden) {

@@ -11,6 +11,11 @@ $breakpoints: (
 $tap-target: 44px;
 
 $radius-pill: 999px;
+
+// Duraciones y curva de las transiciones (se anulan con prefers-reduced-motion).
+$duration-fast: 160ms;
+$duration-base: 240ms;
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 $layout-max-width: 1180px;
 
 // Superficies de vidrio: el mixin y la lista de selectores están en _glass.scss.

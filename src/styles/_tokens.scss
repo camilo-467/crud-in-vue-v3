@@ -1,3 +1,6 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
 /*
  * Estilo "Liquid Glass": superficies translúcidas con desenfoque, brillo en los bordes y fondo
  * de color vivo. Todo con CSS propio, sin imágenes ni fuentes externas (cumple la CSP).
@@ -72,5 +75,14 @@
     --bg-3: #7a1d3c;
     --bg-4: #0f5132;
     --bg-base: #0b1020;
+  }
+}
+
+// En celulares: esquinas más pequeñas y menos desenfoque (más fluido en equipos modestos).
+@include down(sm) {
+  :root {
+    --radius-lg: 20px;
+    --radius: 14px;
+    --blur: blur(14px) saturate(170%);
   }
 }

@@ -5,28 +5,49 @@
   max-width: $layout-max-width;
   margin: 0 auto;
   padding: 1.5rem 1rem 2rem;
+
+  // Celular: menos margen y respeto a las zonas seguras (muesca, barra de gestos).
+  @include down(sm) {
+    padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) 1.5rem
+      max(0.75rem, env(safe-area-inset-left));
+  }
 }
 
 .app-header {
   border-radius: var(--radius-lg);
   padding: 1.5rem 1.75rem;
   margin-bottom: 1.5rem;
-}
 
-.app-header h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  letter-spacing: -0.02em;
+  h1 {
+    font-size: clamp(1.75rem, 5vw + 0.5rem, 3rem);
+    letter-spacing: -0.02em;
+  }
+
+  @include down(sm) {
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+  }
 }
 
 .app-subtitle {
   margin: 0;
   color: var(--text-muted);
   font-size: 1.05rem;
+
+  @include down(sm) {
+    font-size: 0.95rem;
+  }
 }
 
 .app-main {
   display: grid;
+  // minmax(0, 1fr) evita que un contenido largo ensanche la columna en pantallas angostas.
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+
+  @include down(sm) {
+    gap: 1rem;
+  }
 }
 
 @include up(lg) {
@@ -44,6 +65,10 @@
 .panel {
   border-radius: var(--radius-lg);
   padding: 1.5rem;
+
+  @include down(sm) {
+    padding: 1rem;
+  }
 }
 
 .notice {

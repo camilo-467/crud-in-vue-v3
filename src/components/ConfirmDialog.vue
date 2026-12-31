@@ -100,27 +100,30 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="dialog-backdrop" @click.self="emit('cancel')">
-      <div
-        ref="dialog"
-        class="dialog"
-        role="alertdialog"
-        aria-modal="true"
-        :aria-labelledby="titleId"
-        :aria-describedby="messageId"
-        @keydown="onKeydown"
-      >
-        <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
-        <p :id="messageId" class="dialog-message">{{ message }}</p>
-        <div class="dialog-actions">
-          <button ref="cancelButton" type="button" class="button" @click="emit('cancel')">
-            {{ cancelLabel }}
-          </button>
-          <button type="button" class="button button-danger" @click="emit('confirm')">
-            {{ confirmLabel }}
-          </button>
+    <!-- "modal" anima el fondo y el panel al abrir y al cerrar. -->
+    <Transition name="modal">
+      <div v-if="open" class="dialog-backdrop" @click.self="emit('cancel')">
+        <div
+          ref="dialog"
+          class="dialog"
+          role="alertdialog"
+          aria-modal="true"
+          :aria-labelledby="titleId"
+          :aria-describedby="messageId"
+          @keydown="onKeydown"
+        >
+          <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
+          <p :id="messageId" class="dialog-message">{{ message }}</p>
+          <div class="dialog-actions">
+            <button ref="cancelButton" type="button" class="button" @click="emit('cancel')">
+              {{ cancelLabel }}
+            </button>
+            <button type="button" class="button button-danger" @click="emit('confirm')">
+              {{ confirmLabel }}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>

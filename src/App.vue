@@ -131,9 +131,11 @@ async function onConfirmDelete(): Promise<void> {
 
       <section class="panel" aria-labelledby="form-heading">
         <h2 id="form-heading">{{ editingClient ? 'Editar cliente' : 'Registrar cliente' }}</h2>
-        <p v-if="editingClient" class="editing-note">
-          Estás editando a <strong>{{ editingClient.fullName }}</strong>.
-        </p>
+        <Transition name="fade">
+          <p v-if="editingClient" class="editing-note">
+            Estás editando a <strong>{{ editingClient.fullName }}</strong>.
+          </p>
+        </Transition>
         <ClientForm
           :save="saveDraft"
           :editing="editingClient"
