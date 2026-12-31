@@ -75,6 +75,10 @@ const stack = [
     text: 'Cada campo se valida antes de guardar, y también lo que se lee del navegador.',
   },
   {
+    name: 'Cloudflare Workers',
+    text: 'Desplegada como sitio estático desde GitHub: cada cambio en main se publica solo, con cabeceras de seguridad (CSP) definidas en _headers.',
+  },
+  {
     name: 'Accesibilidad',
     text: 'Etiquetas, mensajes de error asociados a cada campo y un diálogo usable con teclado (WCAG 2.2 AA).',
   },

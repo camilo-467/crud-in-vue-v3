@@ -97,7 +97,9 @@ public/
 
 ## Publicar como sitio estático en Cloudflare
 
-Igual que la calculadora: es un sitio estático, sin código de servidor.
+Igual que la calculadora: es un sitio estático, sin código de servidor. Está desplegada en
+Cloudflare Workers, conectada a este repositorio: cada push a `main` se construye y se publica
+solo.
 
 ### Opción A: Workers con recursos estáticos (la que recomienda Cloudflare)
 

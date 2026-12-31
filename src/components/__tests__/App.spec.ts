@@ -183,6 +183,7 @@ describe('App', () => {
     expect(titles.join(' ')).toMatch(/Crear.*Listar.*Editar.*Eliminar/)
     expect(about.text()).toContain('TypeScript estricto')
     expect(about.text()).toContain('Pruebas unitarias')
+    expect(about.text()).toContain('Cloudflare Workers')
     expect(about.text()).toContain('nombre@dominio.com')
   })
 
